@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lenskart CRM - Premium Optical Enterprise Solution</title>
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- 1. LOGIN SCREEN -->
+  <div id="login-screen" class="login-container">
+    <div class="login-card animate-scale">
+      <div class="brand-logo-container">
+        <div class="brand-logo">
+          <i data-lucide="eye" style="width: 36px; height: 36px;"></i>
+        </div>
+        <div class="brand-name">LENSKART</div>
+        <div class="brand-tagline">Premium Optical Retail CRM & Clinique Portal</div>
+      </div>
+
+      <form id="login-form" onsubmit="event.preventDefault(); handleLogin();">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Work Email</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><i data-lucide="mail" style="width: 18px; height: 18px;"></i></span>
+            <input type="email" id="login-email" class="form-input" placeholder="name@company.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><i data-lucide="lock" style="width: 18px; height: 18px;"></i></span>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility()">
+              <i id="password-toggle-icon" data-lucide="eye-off" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember-me" checked> Remember this device
+          </label>
+          <a href="#" class="forgot-password" onclick="triggerForgotPassword()">Forgot Password?</a>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn-primary">
+          <span>Secure Sign In</span>
+          <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+        </button>
+      </form>
+
+      <div class="demo-creds-container">
+        <div class="demo-title">Demo Access Accounts</div>
+        <div class="demo-grid">
+          <button class="btn-demo-fill" onclick="autofillDemo('admin@opticalcrm.com', 'admin123')">
+            <span class="role">Super Admin</span>
+            <span>admin@opticalcrm.com</span>
+          </button>
+          <button class="btn-demo-fill" onclick="autofillDemo('crm@opticalcrm.com', 'crm123')">
+            <span class="role">CRM Staff</span>
+            <span>crm@opticalcrm.com</span>
+          </button>
+          <button class="btn-demo-fill" onclick="autofillDemo('doctor@opticalcrm.com', 'doctor123')">
+            <span class="role">Optometrist</span>
+            <span>doctor@opticalcrm.com</span>
+          </button>
+          <button class="btn-demo-fill" onclick="autofillDemo('staff@opticalcrm.com', 'staff123')">
+            <span class="role">Store Staff</span>
+            <span>staff@opticalcrm.com</span>
+          </button>
+          <button class="btn-demo-fill" onclick="autofillDemo('customer@opticalcrm.com', 'customer123')" style="grid-column: span 2;">
+            <span class="role">Customer Portal</span>
+            <span>customer@opticalcrm.com</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APPLICATION SHELL (Hidden by default, shown after login) -->
+  <div id="app-shell" class="app-container" style="display: none;">
+    
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i data-lucide="eye" style="width: 22px; height: 22px;"></i>
+        </div>
+        <span class="sidebar-brand-name">Lenskart</span>
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a class="sidebar-link active" onclick="switchModule('dashboard', this)">
+            <i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('crm', this)" id="sidebar-crm">
+            <i data-lucide="users" style="width: 18px; height: 18px;"></i>
+            <span>Customer CRM</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('leads', this)" id="sidebar-leads">
+            <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i>
+            <span>Leads & Scheduler</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('eyetests', this)" id="sidebar-eyetests">
+            <i data-lucide="clipboard-list" style="width: 18px; height: 18px;"></i>
+            <span>Eye Test Records</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('followups', this)" id="sidebar-followups">
+            <i data-lucide="message-square" style="width: 18px; height: 18px;"></i>
+            <span>Reminders & Chat</span>
+            <span class="badge" id="badge-followup">5</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('complaints', this)" id="sidebar-complaints">
+            <i data-lucide="shield-alert" style="width: 18px; height: 18px;"></i>
+            <span>Complaints & Service</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('billing', this)" id="sidebar-billing">
+            <i data-lucide="shopping-cart" style="width: 18px; height: 18px;"></i>
+            <span>POS Billing</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('inventory', this)" id="sidebar-inventory">
+            <i data-lucide="box" style="width: 18px; height: 18px;"></i>
+            <span>Inventory</span>
+            <span class="badge" id="badge-lowstock" style="background-color: var(--warning);">8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('reports', this)" id="sidebar-reports">
+            <i data-lucide="bar-chart-3" style="width: 18px; height: 18px;"></i>
+            <span>Advanced Reports</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a class="sidebar-link" onclick="switchModule('security', this)" id="sidebar-security">
+            <i data-lucide="lock" style="width: 18px; height: 18px;"></i>
+            <span>Security & Audit</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-widget">
+          <div class="user-avatar" id="avatar-initials">AD</div>
+          <div class="user-details">
+            <span class="user-name" id="profile-display-name">Admin User</span>
+            <span class="user-role-badge">
+              <i data-lucide="shield-check" style="width: 10px; height: 10px;"></i>
+              <span id="profile-display-role">Super Admin</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div id="main-wrapper" class="main-wrapper">
+      
+      <!-- Sticky Top Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="btn-sidebar-toggle" onclick="toggleSidebar()">
+            <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+          </button>
+          
+          <!-- Global Search with drop-down autocomplete results -->
+          <div class="global-search-container">
+            <i data-lucide="search" style="width: 16px; height: 16px; position: absolute; left: 14px; top: 12px; color: var(--text-tertiary);"></i>
+            <input type="text" id="global-search" class="global-search-input" placeholder="Search Customer Name or Phone..." oninput="handleGlobalSearch(this.value)">
+            <div id="search-autocomplete-box" class="search-results-box"></div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Role Switcher Panel for instant Demo Testing -->
+          <div class="role-switcher-container">
+            <span class="role-switcher-label">Demo Role:</span>
+            <select id="role-switcher-select" class="role-select" onchange="changeActiveRole(this.value)">
+              <option value="super_admin">Super Admin</option>
+              <option value="crm_staff">CRM / Reception</option>
+              <option value="optometrist">Optometrist (Doctor)</option>
+              <option value="store_staff">Store Staff</option>
+              <option value="customer">Customer Portal</option>
+            </select>
+          </div>
+
+          <!-- Light/Dark Theme Switcher -->
+          <button class="header-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i id="theme-icon" data-lucide="moon" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <!-- Notification Panel -->
+          <button class="header-btn" onclick="openSystemNotifications()" title="Notifications">
+            <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+            <span class="dot"></span>
+          </button>
+
+          <!-- Log Out -->
+          <button class="header-btn" onclick="handleLogout()" title="Log Out" style="border-color: rgba(239, 68, 68, 0.2); color: var(--danger);">
+            <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Workspace Panels -->
+      <main class="main-content">
+        
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="view-dashboard" class="page-view animate-fade">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Store Operations Center</h1>
+              <p>Real-time analytics and clinic KPIs for today: <span id="current-date-str">May 26, 2026</span></p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="openQuickAddLead()"><i data-lucide="plus"></i> Add New Lead</button>
+              <button class="btn-secondary" onclick="openQuickBookAppointment()"><i data-lucide="calendar"></i> Book Appointment</button>
+            </div>
+          </div>
+
+          <!-- KPI Cards Grid (Clickable to drill-down) -->
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card blue" onclick="switchModule('crm')">
+              <div class="kpi-header">
+                <div class="kpi-icon"><i data-lucide="users"></i></div>
+                <div class="kpi-trend up"><i data-lucide="trending-up"></i> +12%</div>
+              </div>
+              <div class="kpi-value" id="kpi-total-customers">1,024</div>
+              <div class="kpi-title">Total Customers</div>
+            </div>
+
+            <div class="glass-card kpi-card cyan" onclick="switchModule('leads')">
+              <div class="kpi-header">
+                <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+                <div class="kpi-trend up"><i data-lucide="trending-up"></i> +5%</div>
+              </div>
+              <div class="kpi-value" id="kpi-today-appointments">18</div>
+              <div class="kpi-title">Today's Appointments</div>
+            </div>
+
+            <div class="glass-card kpi-card emerald" onclick="switchModule('followups')">
+              <div class="kpi-header">
+                <div class="kpi-icon"><i data-lucide="clock"></i></div>
+                <div class="kpi-trend down"><i data-lucide="trending-down"></i> -4%</div>
+              </div>
+              <div class="kpi-value" id="kpi-pending-followups">42</div>
+              <div class="kpi-title">Pending Follow-ups</div>
+            </div>
+
+            <div class="glass-card kpi-card amber" onclick="switchModule('eyetests')">
+              <div class="kpi-header">
+                <div class="kpi-icon"><i data-lucide="clipboard-check"></i></div>
+                <div class="kpi-trend up"><i data-lucide="trending-up"></i> +8%</div>
+              </div>
+              <div class="kpi-value" id="kpi-eyetests-completed">512</div>
+              <div class="kpi-title">Eye Tests Completed</div>
+            </div>
+
+            <div class="glass-card kpi-card red" onclick="switchModule('complaints')">
+              <div class="kpi-header">
+                <div class="kpi-icon"><i data-lucide="shield-alert"></i></div>
+                <div class="kpi-trend down text-success"><i data-lucide="trending-down"></i> -18%</div>
+              </div>
+              <div class="kpi-value" id="kpi-complaints-pending">6</div>
+              <div class="kpi-title">Pending Complaints</div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="charts-grid">
+            <div class="glass-card chart-card">
+              <div class="chart-card-header">
+                <div class="chart-title">Customer Acquisition Trend</div>
+                <select class="filter-select" style="padding: 4px 8px; font-size: 11px;">
+                  <option>Last 6 Months</option>
+                  <option>Last Month</option>
+                </select>
+              </div>
+              <div class="chart-container" id="customer-growth-chart-box">
+                <!-- SVG Chart injected dynamically by JS -->
+              </div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="chart-card-header">
+                <div class="chart-title">Store Revenue Analytics (USD)</div>
+                <select class="filter-select" style="padding: 4px 8px; font-size: 11px;">
+                  <option>Monthly View</option>
+                  <option>Weekly View</option>
+                </select>
+              </div>
+              <div class="chart-container" id="revenue-analytics-chart-box">
+                <!-- SVG Chart injected dynamically by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="glass-card chart-card" style="height: 320px;">
+              <div class="chart-card-header">
+                <div class="chart-title">Clinique Eye Prescription Trends</div>
+              </div>
+              <div class="chart-container" id="prescription-trends-chart-box">
+                <!-- Pie/Bar graph for Myopia vs Hyperopia -->
+              </div>
+            </div>
+
+            <div class="glass-card chart-card" style="height: 320px;">
+              <div class="chart-card-header">
+                <div class="chart-title">Support Complaints Resolution Distribution</div>
+              </div>
+              <div class="chart-container" id="complaints-dist-chart-box">
+                <!-- Compliant tracking status graph -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 1: CUSTOMER CRM VIEW ==================== -->
+        <section id="view-crm" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Customer CRM Directory</h1>
+              <p>Manage lens power timelines, prescriptions, purchase invoices, and link family cohorts.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="openAddCustomerModal()"><i data-lucide="user-plus"></i> Add New Customer</button>
+            </div>
+          </div>
+
+          <!-- CRM Filter Panel -->
+          <div class="filter-panel">
+            <div class="filter-group">
+              <span class="filter-label">Search:</span>
+              <input type="text" id="crm-filter-search" class="filter-input" placeholder="ID, Name, Mobile..." oninput="filterCustomerCRM()">
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Gender:</span>
+              <select id="crm-filter-gender" class="filter-select" onchange="filterCustomerCRM()">
+                <option value="all">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Eye Condition:</span>
+              <select id="crm-filter-condition" class="filter-select" onchange="filterCustomerCRM()">
+                <option value="all">All Conditions</option>
+                <option value="myopia">Myopia (High Sph-)</option>
+                <option value="hyperopia">Hyperopia (Sph+)</option>
+                <option value="astigmatism">Astigmatism (Cyl)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Cohort:</span>
+              <select id="crm-filter-cohort" class="filter-select" onchange="filterCustomerCRM()">
+                <option value="all">All cohorts</option>
+                <option value="regular">Regular Shopper</option>
+                <option value="contact">Contact Lens User</option>
+                <option value="family">Linked to Family</option>
+              </select>
+            </div>
+            <button class="btn-secondary" style="margin-left: auto;" onclick="resetCRMFilters()"><i data-lucide="refresh-cw"></i> Reset</button>
+          </div>
+
+          <!-- CRM Customer Table -->
+          <div class="table-container">
+            <table class="app-table" id="crm-customers-table">
+              <thead>
+                <tr>
+                  <th>Customer ID</th>
+                  <th>Customer Name & Contact</th>
+                  <th>Age/Gender</th>
+                  <th>Left Eye (Sph/Cyl)</th>
+                  <th>Right Eye (Sph/Cyl)</th>
+                  <th>Cohort Tags</th>
+                  <th>Last Invoice Date</th>
+                  <th>Quick Actions</th>
+                </tr>
+              </thead>
+              <tbody id="crm-customers-tbody">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+            </table>
+            <!-- Pagination Panel -->
+            <div class="pagination-panel">
+              <div id="crm-pagination-info">Showing 1 to 10 of 1024 customers</div>
+              <div class="pagination-buttons" id="crm-pagination-buttons">
+                <!-- Rendered dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 2: LEADS & SCHEDULER VIEW ==================== -->
+        <section id="view-leads" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Optical Sales Lead & Scheduling CRM</h1>
+              <p>Capture walking inquiries, telephone bookings, and orchestrate optometrist calendar sessions.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="openAddLeadModal()"><i data-lucide="plus-circle"></i> Create Walk-in Lead</button>
+              <button class="btn-secondary" onclick="openBookAppointmentModal()"><i data-lucide="calendar-plus"></i> Book Consultation</button>
+            </div>
+          </div>
+
+          <!-- Tabs for switching between Lead Kanban and Appointment Scheduler Calendar -->
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchLeadsSubTab('kanban', this)">Active Leads Kanban Board</button>
+            <button class="tab-btn" onclick="switchLeadsSubTab('calendar', this)">Optometrist Doctor Scheduler</button>
+          </div>
+
+          <!-- Sub-Tab A: Kanban Board -->
+          <div id="leads-subtab-kanban" class="subtab-panel animate-fade">
+            <!-- Kanban Scroll Arrows -->
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px;">
+              <button class="kanban-arrow-btn" onclick="scrollKanban('left')" title="Scroll Left">
+                <i data-lucide="chevron-left" style="width:20px;height:20px;"></i>
+              </button>
+              <button class="kanban-arrow-btn" onclick="scrollKanban('right')" title="Scroll Right">
+                <i data-lucide="chevron-right" style="width:20px;height:20px;"></i>
+              </button>
+            </div>
+            <!-- Kanban Columns -->
+            <div class="kanban-board" id="kanban-board-container">
+              <!-- Instantiated dynamically in app.js -->
+            </div>
+          </div>
+
+
+          <!-- Sub-Tab B: Scheduler Calendar -->
+          <div id="leads-subtab-calendar" class="subtab-panel animate-fade" style="display: none;">
+            <div class="grid-3" style="grid-template-columns: 280px 1fr; margin-top: 15px;">
+              <!-- Left: Clinic Availability list -->
+              <div class="glass-card">
+                <h3 style="font-size: 14px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                  Doctor & Clinic Availability
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+                  <div style="padding: 10px; background: rgba(37,99,235,0.06); border-radius: 8px; border-left: 3px solid var(--primary);">
+                    <strong>Dr. Sarah Jenkins (Optometrist)</strong>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Available: Mon - Fri (09:00 - 17:00)</div>
+                    <div class="status-badge active" style="margin-top: 6px; padding: 2px 6px; font-size: 9px;">Active Today</div>
+                  </div>
+                  <div style="padding: 10px; background: rgba(16,185,129,0.06); border-radius: 8px; border-left: 3px solid var(--accent);">
+                    <strong>Dr. Rahman Ali (Senior Refractionist)</strong>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Available: Wed - Sun (11:00 - 20:00)</div>
+                    <div class="status-badge active" style="margin-top: 6px; padding: 2px 6px; font-size: 9px;">Active Today</div>
+                  </div>
+                  <div style="padding: 10px; background: rgba(245,158,11,0.06); border-radius: 8px; border-left: 3px solid var(--warning);">
+                    <strong>Dr. Chloe Vance (Contact Lens Specialist)</strong>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Available: Sat - Tue (10:00 - 18:00)</div>
+                    <div class="status-badge inactive" style="margin-top: 6px; padding: 2px 6px; font-size: 9px; background: #eee; color: #555;">Off Duty</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Interactive Calendar/List of bookings -->
+              <div class="glass-card">
+                <div class="page-header" style="margin-bottom: 15px;">
+                  <h3 style="font-size: 14px;">Consultation Appointments Schedule</h3>
+                  <div>
+                    <select id="calendar-doctor-filter" class="filter-select" onchange="renderSchedulerAppointments()" style="padding: 4px 8px; font-size: 12px;">
+                      <option value="all">All Doctors</option>
+                      <option value="sarah">Dr. Sarah Jenkins</option>
+                      <option value="rahman">Dr. Rahman Ali</option>
+                    </select>
+                  </div>
+                </div>
+                <!-- Scheduler Table -->
+                <div class="table-container">
+                  <table class="app-table" id="scheduler-table">
+                    <thead>
+                      <tr>
+                        <th>Time Slot</th>
+                        <th>Customer / Lead</th>
+                        <th>Optometrist</th>
+                        <th>Reason for Visit</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scheduler-tbody">
+                      <!-- Populated dynamically by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 3: EYE TEST CLINIQUE VIEW ==================== -->
+        <section id="view-eyetests" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Optometrist Eye Testing & Clinique Portal</h1>
+              <p>Store full subjective refraction data, record cataract inspections, and track historical eye power shifts.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" id="btn-clinic-add-test" onclick="openAddEyeTestModal()"><i data-lucide="plus-square"></i> Record New Eye Check-up</button>
+            </div>
+          </div>
+
+          <!-- Clinique Filter Header -->
+          <div class="filter-panel">
+            <div class="filter-group">
+              <span class="filter-label">Search Test Logs:</span>
+              <input type="text" id="eyetest-filter-search" class="filter-input" placeholder="Customer Name/ID..." oninput="filterEyeTests()">
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Optometrist:</span>
+              <select id="eyetest-filter-doctor" class="filter-select" onchange="filterEyeTests()">
+                <option value="all">All Staff</option>
+                <option value="Sarah Jenkins">Dr. Sarah Jenkins</option>
+                <option value="Rahman Ali">Dr. Rahman Ali</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Diagnosis:</span>
+              <select id="eyetest-filter-diagnosis" class="filter-select" onchange="filterEyeTests()">
+                <option value="all">All Diagnosis</option>
+                <option value="Myopia">Myopia</option>
+                <option value="Hyperopia">Hyperopia</option>
+                <option value="Astigmatism">Astigmatism</option>
+                <option value="Presbyopia">Presbyopia</option>
+                <option value="Normal Vision">Normal Vision</option>
+              </select>
+            </div>
+            <button class="btn-secondary" style="margin-left: auto;" onclick="resetEyeTestFilters()"><i data-lucide="refresh-cw"></i> Reset</button>
+          </div>
+
+          <!-- Testing Records Table -->
+          <div class="table-container">
+            <table class="app-table" id="eyetests-table">
+              <thead>
+                <tr>
+                  <th>Test Ref</th>
+                  <th>Customer</th>
+                  <th>Test Date</th>
+                  <th>Refractionist</th>
+                  <th>Left Eye Power</th>
+                  <th>Right Eye Power</th>
+                  <th>Diagnosis</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eyetests-tbody">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+            </table>
+            <!-- Pagination Panel -->
+            <div class="pagination-panel">
+              <div id="eyetests-pagination-info">Showing 1 to 10 of 500 test check-ups</div>
+              <div class="pagination-buttons" id="eyetests-pagination-buttons">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 4: REMINDERS & CHAT VIEW ==================== -->
+        <section id="view-followups" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Automated Marketing & CRM Follow-ups</h1>
+              <p>Nudge contact lens replacements, schedule annual eye checkups, and trigger WhatsApp/SMS promotions.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="triggerAllDailyFollowups()"><i data-lucide="zap"></i> Run Daily Automation</button>
+            </div>
+          </div>
+
+          <!-- Follow-up Dashboard Summary -->
+          <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px;">
+            <div class="glass-card" style="padding: 15px; border-left: 3px solid var(--primary);">
+              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 700;">LENS REPLACEMENTS DUE</div>
+              <div style="font-size: 20px; font-weight: 800; margin-top: 4px;" id="reminder-count-lens">15</div>
+            </div>
+            <div class="glass-card" style="padding: 15px; border-left: 3px solid var(--secondary);">
+              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 700;">SERVICE ADJUSTMENTS</div>
+              <div style="font-size: 20px; font-weight: 800; margin-top: 4px;" id="reminder-count-service">12</div>
+            </div>
+            <div class="glass-card" style="padding: 15px; border-left: 3px solid var(--accent);">
+              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 700;">MEMBERSHIP OFFERS DUE</div>
+              <div style="font-size: 20px; font-weight: 800; margin-top: 4px;" id="reminder-count-offers">15</div>
+            </div>
+            <div class="glass-card" style="padding: 15px; border-left: 3px solid var(--warning);">
+              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 700;">WHATSAPP DELIVERY RATE</div>
+              <div style="font-size: 20px; font-weight: 800; margin-top: 4px;">98.4%</div>
+            </div>
+          </div>
+
+          <!-- Filter Panel -->
+          <div class="filter-panel">
+            <div class="filter-group">
+              <span class="filter-label">Campaign Trigger:</span>
+              <select id="followup-filter-type" class="filter-select" onchange="filterReminders()">
+                <option value="all">All Campaign Types</option>
+                <option value="Lens Replacement">Lens Replacement Nudge</option>
+                <option value="Service Maintenance">Frame Service Callout</option>
+                <option value="Offer/Promotion">Retail / Seasonal Offer</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Reminding Status:</span>
+              <select id="followup-filter-status" class="filter-select" onchange="filterReminders()">
+                <option value="all">All Status</option>
+                <option value="Overdue">Overdue Nudges</option>
+                <option value="Scheduled">Scheduled Later</option>
+                <option value="Sent">Successfully Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Reminders Queue Table -->
+          <div class="table-container">
+            <table class="app-table" id="reminders-table">
+              <thead>
+                <tr>
+                  <th>Nudge Ref</th>
+                  <th>Customer Details</th>
+                  <th>Nudge Type</th>
+                  <th>Notification Copy</th>
+                  <th>Scheduled Date</th>
+                  <th>Status</th>
+                  <th>Channel Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reminders-tbody">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 5: COMPLAINTS & SERVICE VIEW ==================== -->
+        <section id="view-complaints" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Store Service & Warranty Center</h1>
+              <p>Orchestrate broken frames repairs, evaluate lens scratch claims, and audit active client warranty certificates.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="openRegisterComplaintModal()"><i data-lucide="plus-circle"></i> File Support Claim</button>
+            </div>
+          </div>
+
+          <!-- Filter Panel -->
+          <div class="filter-panel">
+            <div class="filter-group">
+              <span class="filter-label">Search Claims:</span>
+              <input type="text" id="complaint-filter-search" class="filter-input" placeholder="ID or Customer Name..." oninput="filterComplaints()">
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Issue Category:</span>
+              <select id="complaint-filter-type" class="filter-select" onchange="filterComplaints()">
+                <option value="all">All Issues</option>
+                <option value="Broken Frame">Broken Frame</option>
+                <option value="Lens Scratch">Lens Scratch</option>
+                <option value="Loose Frame">Loose Frame</option>
+                <option value="Nose Pad Issue">Nose Pad Issue</option>
+                <option value="Wrong Power Shift">Wrong Power Shift</option>
+                <option value="Warranty Claim">Warranty Claim</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Workflow Status:</span>
+              <select id="complaint-filter-status" class="filter-select" onchange="filterComplaints()">
+                <option value="all">All Stages</option>
+                <option value="Complaint Registered">Registered</option>
+                <option value="Inspection Started">In Inspection</option>
+                <option value="Repair In Progress">Under Repair</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Delivered">Delivered Back</option>
+              </select>
+            </div>
+            <button class="btn-secondary" style="margin-left: auto;" onclick="resetComplaintFilters()"><i data-lucide="refresh-cw"></i> Reset</button>
+          </div>
+
+          <!-- Complaints Table -->
+          <div class="table-container">
+            <table class="app-table" id="complaints-table">
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th>Customer / Contact</th>
+                  <th>Affected Item</th>
+                  <th>Service Issue</th>
+                  <th>Claim Date</th>
+                  <th>Workflow Timeline</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-tbody">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 6: INVENTORY VIEW ==================== -->
+        <section id="view-inventory" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Retail Inventory & Catalog Ledger</h1>
+              <p>Review brand frames, progressive lenses, contact lenses, and sunglasses stock levels with real-time barcode simulation.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="openAddProductModal()"><i data-lucide="plus-circle"></i> Add New Product SKU</button>
+              <button class="btn-secondary" onclick="triggerBarcodeScannerMock()"><i data-lucide="scan"></i> Scan Frame Barcode</button>
+            </div>
+          </div>
+
+          <!-- Inventory Filter -->
+          <div class="filter-panel">
+            <div class="filter-group">
+              <span class="filter-label">Search SKU/Brand:</span>
+              <input type="text" id="inventory-filter-search" class="filter-input" placeholder="SKU or Brand Name..." oninput="filterInventory()">
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Stock Status:</span>
+              <select id="inventory-filter-status" class="filter-select" onchange="filterInventory()">
+                <option value="all">All Stock Status</option>
+                <option value="low">Low Stock Alerts (&lt; 10)</option>
+                <option value="instock">Plenty In Stock (&ge; 10)</option>
+                <option value="outofstock">Out of Stock</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Category:</span>
+              <select id="inventory-filter-cat" class="filter-select" onchange="filterInventory()">
+                <option value="all">All Categories</option>
+                <option value="Frames">Frames</option>
+                <option value="Lenses">Lenses</option>
+                <option value="Contact Lenses">Contact Lenses</option>
+                <option value="Sunglasses">Sunglasses</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <button class="btn-secondary" style="margin-left: auto;" onclick="resetInventoryFilters()"><i data-lucide="refresh-cw"></i> Reset</button>
+          </div>
+
+          <!-- Inventory Grid/Table -->
+          <div class="table-container">
+            <table class="app-table" id="inventory-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Category</th>
+                  <th>Brand Description</th>
+                  <th>Supplier</th>
+                  <th>Stock Quantity</th>
+                  <th>Purchase Price</th>
+                  <th>Retail Selling Price</th>
+                  <th>Quick Control</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 7: POS BILLING VIEW ==================== -->
+        <section id="view-billing" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Store POS Checkout Desk</h1>
+              <p>Search active prescriptions, pick designer frames and customized lens coatings, and compile instantly printable receipts.</p>
+            </div>
+          </div>
+
+          <!-- POS checkout grid layout -->
+          <div class="pos-layout">
+            
+            <!-- Left: Catalog & Prescription search -->
+            <div class="pos-catalog">
+              <div class="filter-panel" style="padding: 10px; margin-bottom: 12px; gap: 10px;">
+                <div class="filter-group" style="flex: 1;">
+                  <span class="filter-label" style="font-size: 10px;">Pick Customer:</span>
+                  <select id="pos-customer-select" class="filter-select" style="width: 100%;" onchange="handlePOSCustomerChange(this.value)">
+                    <option value="">-- Search and Select CRM Customer --</option>
+                    <!-- Injected dynamically -->
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <span class="filter-label" style="font-size: 10px;">Item Type:</span>
+                  <select id="pos-cat-filter" class="filter-select" onchange="renderPOSCatalog()">
+                    <option value="all">All Items</option>
+                    <option value="Frames">Frames</option>
+                    <option value="Lenses">Lenses</option>
+                    <option value="Contact Lenses">Contacts</option>
+                    <option value="Sunglasses">Sunglasses</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Selected Customer RX Indicator -->
+              <div id="pos-customer-rx-box" class="glass-card" style="padding: 10px; margin-bottom: 12px; background: rgba(37,99,235,0.04); display: none;">
+                <div style="font-size: 11px; font-weight: 700; color: var(--primary); display: flex; justify-content: space-between;">
+                  <span>ACTIVE CUSTOMER PRESCRIPTION DETECTED</span>
+                  <span id="pos-customer-rx-date">Date: 2026-05-24</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 6px; font-size: 11px;">
+                  <div><strong>Left Eye:</strong> SPH: <span id="pos-rx-le-sph"></span> | CYL: <span id="pos-rx-le-cyl"></span> | AXIS: <span id="pos-rx-le-axis"></span></div>
+                  <div><strong>Right Eye:</strong> SPH: <span id="pos-rx-re-sph"></span> | CYL: <span id="pos-rx-re-cyl"></span> | AXIS: <span id="pos-rx-re-axis"></span></div>
+                </div>
+              </div>
+
+              <!-- Catalog Grid -->
+              <div class="pos-catalog-grid" id="pos-catalog-grid">
+                <!-- Rendered dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- Right: POS cart and payments -->
+            <div class="pos-cart">
+              <div class="pos-cart-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="font-size: 14px;"><i data-lucide="shopping-bag" style="width: 14px; height: 14px; vertical-align: middle;"></i> Billing Cart</h3>
+                  <button class="btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="clearPOSCart()">Clear Cart</button>
+                </div>
+              </div>
+
+              <!-- Cart items content -->
+              <div class="pos-cart-items" id="pos-cart-items-container">
+                <!-- Injected dynamically in JS -->
+              </div>
+
+              <!-- Cart Totals checkout panel -->
+              <div class="pos-cart-totals">
+                <div class="pos-totals-row">
+                  <span>Subtotal</span>
+                  <span id="pos-subtotal">$0.00</span>
+                </div>
+                <div class="pos-totals-row">
+                  <span>Discounts</span>
+                  <input type="number" id="pos-discount-input" value="0" min="0" max="100" style="width: 50px; text-align: center; border: 1px solid var(--border-color); border-radius: 4px;" oninput="recalculatePOSCart()">
+                  <span>%</span>
+                </div>
+                <div class="pos-totals-row">
+                  <span>GST Taxes (18% Flat)</span>
+                  <span id="pos-taxes">$0.00</span>
+                </div>
+                <div class="pos-totals-row grand-total">
+                  <span>Grand Total</span>
+                  <span id="pos-grand-total">$0.00</span>
+                </div>
+
+                <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                  <label class="form-label" style="font-size: 11px; margin-bottom: 2px;">Payment Instrument</label>
+                  <select id="pos-payment-instrument" class="filter-select" style="padding: 6px;">
+                    <option value="UPI">UPI / QR Scan Code</option>
+                    <option value="Credit Card">Visa / Mastercard EMI</option>
+                    <option value="Cash">Cash Handover</option>
+                  </select>
+                </div>
+
+                <button class="btn-primary" style="margin-top: 15px;" onclick="checkoutPOSCart()">
+                  <i data-lucide="check"></i> Process & Generate Invoice
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 8: REPORTS & ANALYTICS VIEW ==================== -->
+        <section id="view-reports" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Advanced Enterprise Reports & Auditing</h1>
+              <p>Aggregate store performance metrics, download tabular Excel sheets, and audit patient power trends.</p>
+            </div>
+          </div>
+
+          <div class="filter-panel">
+            <div class="filter-group">
+              <span class="filter-label">Report Module:</span>
+              <select id="report-type-select" class="filter-select" onchange="switchReportType()">
+                <option value="revenue">Monthly Sales & Revenue Report</option>
+                <option value="eyetest">Optometric Clinic Visit Report</option>
+                <option value="followup">Campaign Success & Nudge Report</option>
+                <option value="complaints">Customer Complaints & Warranties</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Timeline:</span>
+              <select class="filter-select">
+                <option>This Quarter (Q2 2026)</option>
+                <option>Previous Quarter</option>
+                <option>Full Year 2026</option>
+              </select>
+            </div>
+            <div class="page-actions" style="margin-left: auto;">
+              <button class="btn-secondary" onclick="simulateReportExport('PDF')"><i data-lucide="file-text"></i> Export PDF Report</button>
+              <button class="btn-secondary" onclick="simulateReportExport('Excel')"><i data-lucide="download"></i> Download Excel</button>
+            </div>
+          </div>
+
+          <!-- Report table results -->
+          <div class="glass-card" style="padding: 20px;">
+            <div class="page-header" style="margin-bottom: 15px;">
+              <h3 id="report-table-title" style="font-size: 15px;">Monthly Revenue breakdown</h3>
+            </div>
+            <div class="table-container">
+              <table class="app-table" id="reports-table">
+                <thead id="reports-table-thead">
+                  <!-- Rendered dynamically -->
+                </thead>
+                <tbody id="reports-table-tbody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MODULE 9: SECURITY, BACKUP & CUSTOMER PORTAL VIEW ==================== -->
+        <section id="view-security" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Enterprise Auditing, Backups & Encryption Logs</h1>
+              <p>Audit active user logins, monitor secure record encryptions, and manage local storage backup routines.</p>
+            </div>
+          </div>
+
+          <div class="grid-3" style="grid-template-columns: 1fr 2fr;">
+            
+            <!-- Left Panel: Security and Encryption Status -->
+            <div class="glass-card">
+              <h3 style="font-size: 14px; margin-bottom: 15px;">Security & Storage Compliance</h3>
+              
+              <div style="display: flex; flex-direction: column; gap: 15px; font-size: 13px;">
+                <div style="padding: 10px; background: rgba(16,185,129,0.06); border: 1px solid var(--accent); border-radius: 8px;">
+                  <div style="display: flex; justify-content: space-between; font-weight: 700;">
+                    <span>AES-256 Prescription Encryption</span>
+                    <span class="text-success">Active</span>
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
+                    Patient eye test records and scanned vision PDFs are fully hashed at rest in storage.
+                  </div>
+                </div>
+
+                <div style="padding: 10px; background: rgba(37,99,235,0.06); border: 1px solid var(--primary); border-radius: 8px;">
+                  <div style="display: flex; justify-content: space-between; font-weight: 700;">
+                    <span>System Database Backups</span>
+                    <span class="text-primary">Synced</span>
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
+                    Last automatic backup: Today, 11:45 AM. (Persisted inside LocalStorage).
+                  </div>
+                  <button class="btn-primary" style="padding: 6px 12px; font-size: 11px; margin-top: 10px; width: auto;" onclick="triggerDemoBackup()">
+                    Run Manual SQL Backup
+                  </button>
+                </div>
+
+                <div style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px;">
+                  <div style="font-weight: 700; display: flex; justify-content: space-between;">
+                    <span>HIPAA Health Regulatory Standard</span>
+                    <span class="text-success" style="font-weight: 700;">Compliant</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Full System Audit Logs -->
+            <div class="glass-card">
+              <div class="page-header" style="margin-bottom: 15px;">
+                <h3 style="font-size: 14px;">System Audit Trails & User Action Logs</h3>
+                <button class="btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="clearAuditLogs()">Clear Log History</button>
+              </div>
+              <div class="audit-list" id="audit-logs-container" style="max-height: 400px; overflow-y: auto;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== CUSTOMER PORTAL VIEW PANEL ==================== -->
+        <!-- Only visible when logged in as "Customer Portal" -->
+        <section id="view-customer-portal" class="page-view animate-fade" style="display: none;">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h1>Welcome Back, <span id="custportal-name">Customer</span>!</h1>
+              <p>View your active optical prescriptions, browse order invoice histories, and schedule new store doctor sessions.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="openCustomerBookAppointment()"><i data-lucide="calendar"></i> Book Next Free Eye Test</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Left: Active Prescription Details -->
+            <div class="glass-card premium-glow">
+              <h3 style="font-size: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="clipboard" style="color: var(--primary);"></i> Your Active Eye Prescription
+              </h3>
+              
+              <div class="prescription-eye-grid">
+                <div class="eye-card">
+                  <div class="eye-card-title"><i data-lucide="arrow-left-circle"></i> Left Eye (OS)</div>
+                  <div class="eye-values-grid">
+                    <div class="eye-value-item"><div class="eye-value-label">SPH</div><div class="eye-value-data" id="custportal-le-sph">-1.25</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">CYL</div><div class="eye-value-data" id="custportal-le-cyl">-0.50</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">AXIS</div><div class="eye-value-data" id="custportal-le-axis">160</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">ADD</div><div class="eye-value-data" id="custportal-le-add">+1.50</div></div>
+                  </div>
+                </div>
+                <div class="eye-card">
+                  <div class="eye-card-title"><i data-lucide="arrow-right-circle"></i> Right Eye (OD)</div>
+                  <div class="eye-values-grid">
+                    <div class="eye-value-item"><div class="eye-value-label">SPH</div><div class="eye-value-data" id="custportal-re-sph">-1.50</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">CYL</div><div class="eye-value-data" id="custportal-re-cyl">-0.25</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">AXIS</div><div class="eye-value-data" id="custportal-re-axis">170</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">ADD</div><div class="eye-value-data" id="custportal-re-add">+1.50</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="font-size: 13px; color: var(--text-secondary); background: var(--bg-primary); padding: 12px; border-radius: 8px; border-left: 3px solid var(--primary);">
+                <strong>Doctor Notes:</strong> <span id="custportal-doctor-notes">Mild Myopia with minor astigmatism. Recommended anti-glare blue-cut lenses for computer usage.</span>
+                <div style="margin-top: 6px; font-size: 11px; color: var(--text-tertiary);">Tested by Dr. Sarah Jenkins on 2026-05-24</div>
+              </div>
+            </div>
+
+            <!-- Right: Linked Family cohort -->
+            <div class="glass-card">
+              <h3 style="font-size: 15px; margin-bottom: 15px;">
+                <i data-lucide="users" style="color: var(--secondary);"></i> Family Grouping & Offers
+              </h3>
+              
+              <div style="padding: 10px; background: rgba(6,182,212,0.06); border-radius: 8px; margin-bottom: 15px; font-size: 13px;">
+                <strong>Family cohort:</strong> <span id="custportal-family-group">Rahman Family Group</span>
+                <div style="margin-top: 4px; font-size: 11px; color: var(--text-secondary);">Father, Mother, Daughter, Son link active. Shared offers: <strong>Buy 1 Get 1 Frame Renewal active!</strong></div>
+              </div>
+
+              <h4 style="font-size: 13px; margin-bottom: 8px;">Scheduled Family Reminders</h4>
+              <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;" id="custportal-family-reminders">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Purchase and Orders History -->
+          <div class="glass-card" style="margin-top: 20px;">
+            <h3 style="font-size: 15px; margin-bottom: 15px;">
+              <i data-lucide="shopping-bag" style="color: var(--accent);"></i> Your Order Invoice History
+            </h3>
+            <div class="table-container">
+              <table class="app-table">
+                <thead>
+                  <tr>
+                    <th>Invoice ID</th>
+                    <th>Product Details</th>
+                    <th>Subtotal Price</th>
+                    <th>Taxes (GST)</th>
+                    <th>Paid Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="custportal-orders-tbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- ==================== MODALS & POPUPS SYSTEM ==================== -->
+
+  <!-- MODAL: Customer Detailed Profile -->
+  <div id="modal-customer-details" class="modal-overlay">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Customer CRM Profile Overview</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-customer-details')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="customer-detail-grid">
+          
+          <!-- Left Avatar sidebar -->
+          <div class="customer-detail-left">
+            <div class="profile-avatar-large" id="custmodal-avatar">AR</div>
+            <h3 style="font-size: 16px; font-weight: 700;" id="custmodal-name">Abdul Rahman</h3>
+            <span class="status-badge active" style="margin-top: 6px;" id="custmodal-status">Active CRM Patient</span>
+            
+            <div style="text-align: left; width: 100%; margin-top: 20px; font-size: 12.5px; display: flex; flex-direction: column; gap: 10px; color: var(--text-secondary);">
+              <div><strong>Customer ID:</strong> <span id="custmodal-id">CUST-1002</span></div>
+              <div><strong>Mobile:</strong> <span id="custmodal-phone">+1 555-0198</span></div>
+              <div><strong>Email:</strong> <span id="custmodal-email">abdul.rahman@gmail.com</span></div>
+              <div><strong>Address:</strong> <span id="custmodal-address">45 Green Avenue, Suite 12, NY</span></div>
+              <div><strong>Cohort tags:</strong> <div style="margin-top: 4px;" id="custmodal-tags"><span class="tag-badge">Regular</span><span class="tag-badge">Family Group</span></div></div>
+            </div>
+          </div>
+
+          <!-- Right dynamic tabs -->
+          <div class="customer-detail-right" style="min-width: 0;">
+            <div class="tab-nav" style="margin-bottom: 15px;">
+              <button class="tab-btn active" id="custmodal-tab-powers" onclick="switchCustomerModalTab('powers', this)">Subjective Refractions</button>
+              <button class="tab-btn" id="custmodal-tab-purchases" onclick="switchCustomerModalTab('purchases', this)">Invoices & Warranty</button>
+              <button class="tab-btn" id="custmodal-tab-family" onclick="switchCustomerModalTab('family', this)">Family link & Cohort</button>
+            </div>
+
+            <!-- Tab 1: Refraction history -->
+            <div id="custmodal-panel-powers" class="custmodal-tab-panel">
+              <h4 style="font-size: 13px; margin-bottom: 10px; text-transform: uppercase; color: var(--text-tertiary);">Active Glass Prescription</h4>
+              
+              <div class="prescription-eye-grid">
+                <div class="eye-card">
+                  <div class="eye-card-title"><i data-lucide="arrow-left-circle"></i> Left Eye (OS)</div>
+                  <div class="eye-values-grid">
+                    <div class="eye-value-item"><div class="eye-value-label">SPH</div><div class="eye-value-data" id="custmodal-le-sph">-1.25</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">CYL</div><div class="eye-value-data" id="custmodal-le-cyl">-0.50</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">AXIS</div><div class="eye-value-data" id="custmodal-le-axis">160</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">ADD</div><div class="eye-value-data" id="custmodal-le-add">+1.50</div></div>
+                  </div>
+                </div>
+                <div class="eye-card">
+                  <div class="eye-card-title"><i data-lucide="arrow-right-circle"></i> Right Eye (OD)</div>
+                  <div class="eye-values-grid">
+                    <div class="eye-value-item"><div class="eye-value-label">SPH</div><div class="eye-value-data" id="custmodal-re-sph">-1.50</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">CYL</div><div class="eye-value-data" id="custmodal-re-cyl">-0.25</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">AXIS</div><div class="eye-value-data" id="custmodal-re-axis">170</div></div>
+                    <div class="eye-value-item"><div class="eye-value-label">ADD</div><div class="eye-value-data" id="custmodal-re-add">+1.50</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Power comparison chart visual -->
+              <h4 style="font-size: 13px; margin: 15px 0 10px 0; text-transform: uppercase; color: var(--text-tertiary);">Vision power shifts timeline</h4>
+              <div id="custmodal-power-trend-box" style="height: 140px; background: var(--bg-primary); border-radius: 8px; border: 1px solid var(--border-color);">
+                <!-- Dynamically drawn SVG line chart -->
+              </div>
+            </div>
+
+            <!-- Tab 2: Purchase receipts -->
+            <div id="custmodal-panel-purchases" class="custmodal-tab-panel" style="display: none;">
+              <h4 style="font-size: 13px; margin-bottom: 10px; text-transform: uppercase; color: var(--text-tertiary);">Historical invoices & items</h4>
+              <div style="max-height: 250px; overflow-y: auto;" class="table-container">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Invoice ID</th>
+                      <th>Purchased Product</th>
+                      <th>Total</th>
+                      <th>Warranty</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="custmodal-purchases-tbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab 3: Family Cohorts -->
+            <div id="custmodal-panel-family" class="custmodal-tab-panel" style="display: none;">
+              <div style="padding: 12px; background: rgba(37,99,235,0.06); border: 1px dashed var(--primary); border-radius: 8px; margin-bottom: 15px;">
+                <div style="font-weight: 700; font-size: 13px; color: var(--primary);" id="custmodal-family-group-title">Abdul Rahman Family Group</div>
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                  All members listed below share reminders, promo offers, and carry unified invoice claims.
+                </div>
+              </div>
+              
+              <h4 style="font-size: 13px; margin-bottom: 8px; text-transform: uppercase; color: var(--text-tertiary);">Linked Family Members</h4>
+              <div style="display: flex; flex-direction: column; gap: 8px;" id="custmodal-family-members-list">
+                <!-- Injected in app.js -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-customer-details')">Close Overview</button>
+        <button class="btn-primary" id="btn-custmodal-edit-trigger" onclick="triggerCustomerModalEdit()">Modify CRM Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Customer CRM -->
+  <div id="modal-edit-customer" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="edit-customer-title">Add New Customer Record</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-edit-customer')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-customer-form" onsubmit="event.preventDefault(); saveCustomerCRM();">
+          <input type="hidden" id="edit-cust-idx">
+          
+          <h3 style="font-size: 12px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+            A. Personal Information
+          </h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="edit-cust-name">Full Customer Name*</label>
+              <input type="text" id="edit-cust-name" class="form-input" style="padding-left: 12px;" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-cust-phone">Mobile Phone (WhatsApp)*</label>
+              <input type="text" id="edit-cust-phone" class="form-input" style="padding-left: 12px;" placeholder="+1 555-XXXX" required>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="edit-cust-email">Email Address</label>
+              <input type="email" id="edit-cust-email" class="form-input" style="padding-left: 12px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-cust-dob">Date of Birth</label>
+              <input type="date" id="edit-cust-dob" class="form-input" style="padding-left: 12px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-cust-gender">Gender</label>
+              <select id="edit-cust-gender" class="filter-select" style="width: 100%;">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-cust-address">Home Address</label>
+            <input type="text" id="edit-cust-address" class="form-input" style="padding-left: 12px;">
+          </div>
+
+          <h3 style="font-size: 12px; text-transform: uppercase; color: var(--text-tertiary); margin: 15px 0 12px 0; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+            B. Active Refraction Power details
+          </h3>
+          <div class="grid-2">
+            <!-- Left Eye -->
+            <div class="eye-card" style="padding: 10px;">
+              <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Left Eye (OS)</div>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+                <input type="text" id="edit-cust-le-sph" class="form-input" style="padding: 6px;" placeholder="SPH" value="0.00">
+                <input type="text" id="edit-cust-le-cyl" class="form-input" style="padding: 6px;" placeholder="CYL" value="0.00">
+                <input type="text" id="edit-cust-le-axis" class="form-input" style="padding: 6px;" placeholder="AXIS" value="0">
+                <input type="text" id="edit-cust-le-add" class="form-input" style="padding: 6px;" placeholder="ADD" value="0.00">
+              </div>
+            </div>
+            <!-- Right Eye -->
+            <div class="eye-card" style="padding: 10px;">
+              <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Right Eye (OD)</div>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+                <input type="text" id="edit-cust-re-sph" class="form-input" style="padding: 6px;" placeholder="SPH" value="0.00">
+                <input type="text" id="edit-cust-re-cyl" class="form-input" style="padding: 6px;" placeholder="CYL" value="0.00">
+                <input type="text" id="edit-cust-re-axis" class="form-input" style="padding: 6px;" placeholder="AXIS" value="0">
+                <input type="text" id="edit-cust-re-add" class="form-input" style="padding: 6px;" placeholder="ADD" value="0.00">
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label" for="edit-cust-family">Link to Family Group Name</label>
+              <input type="text" id="edit-cust-family" class="form-input" style="padding-left: 12px;" placeholder="e.g. Rahman Family">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label" for="edit-cust-cohort">Cohort Tag</label>
+              <select id="edit-cust-cohort" class="filter-select" style="width: 100%;">
+                <option value="Regular Shopper">Regular Shopper</option>
+                <option value="Contact Lens User">Contact Lens User</option>
+                <option value="VIP Client">VIP Client</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" style="display: none;"></button> <!-- Hidden submit for form -->
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-edit-customer')">Cancel</button>
+        <button class="btn-primary" onclick="submitEditCustomerForm()">Save CRM Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WhatsApp Conversation Simulation Mock -->
+  <div id="modal-whatsapp-sim" class="modal-overlay">
+    <div class="modal-content" style="max-width: 440px; border-radius: 12px; overflow: hidden;">
+      <div class="wa-chat-container">
+        
+        <!-- Header -->
+        <div class="wa-header">
+          <div class="wa-avatar" id="wa-modal-avatar">JD</div>
+          <div class="wa-name-group">
+            <span class="wa-name" id="wa-modal-name">Jane Doe</span>
+            <span class="wa-status">Online (Lenskart WhatsApp Hub)</span>
+          </div>
+          <button style="margin-left: auto; background: none; border: none; color: white; cursor: pointer;" onclick="closeModal('modal-whatsapp-sim')">
+            <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+          </button>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="wa-messages" id="wa-modal-messages">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Inputs -->
+        <div class="wa-input-area">
+          <input type="text" id="wa-modal-input" class="wa-input" placeholder="Type a message..." onkeydown="if(event.key === 'Enter') sendMockWAMessage()">
+          <button class="btn-wa-send" onclick="sendMockWAMessage()"><i data-lucide="send" style="width: 16px; height: 16px;"></i></button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Lead -->
+  <div id="modal-add-lead" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="lead-modal-title">Register Sales Lead Inquiry</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-add-lead')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="lead-form" onsubmit="event.preventDefault(); saveLeadInquiry();">
+          <input type="hidden" id="lead-edit-id">
+          <div class="form-group">
+            <label class="form-label" for="lead-name">Customer/Lead Full Name*</label>
+            <input type="text" id="lead-name" class="form-input" style="padding-left: 12px;" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lead-phone">Contact Phone*</label>
+            <input type="text" id="lead-phone" class="form-input" style="padding-left: 12px;" placeholder="+1 555-XXXX" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="lead-channel">Inquiry Channel</label>
+              <select id="lead-channel" class="filter-select" style="width: 100%;">
+                <option value="Walk-in Enquiry">Walk-in Enquiry</option>
+                <option value="Online Enquiry">Online Enquiry</option>
+                <option value="WhatsApp Enquiry">WhatsApp Enquiry</option>
+                <option value="Phone Enquiry">Phone Enquiry</option>
+                <option value="Social Media">Social Media</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lead-stage">Lead Stage</label>
+              <select id="lead-stage" class="filter-select" style="width: 100%;">
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Appointment Booked">Appointment Booked</option>
+                <option value="Consultation Done">Consultation Done</option>
+                <option value="Converted">Converted</option>
+                <option value="Lost">Lost</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lead-notes">Inquiry Details & Staff Remarks</label>
+            <textarea id="lead-notes" class="form-input" style="padding-left: 12px; height: 80px;" placeholder="Looking for polarized titanium frames..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-add-lead')">Cancel</button>
+        <button class="btn-primary" onclick="submitLeadForm()">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Book Consultation / Appointment -->
+  <div id="modal-book-appointment" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Book Doctor Consultation</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-book-appointment')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="appointment-form" onsubmit="event.preventDefault(); saveAppointmentBooking();">
+          <div class="form-group">
+            <label class="form-label" for="appt-customer-select">Pick Customer / Lead*</label>
+            <select id="appt-customer-select" class="filter-select" style="width: 100%;" required>
+              <!-- Filled in app.js -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="appt-doctor">Assign Optometrist Doctor*</label>
+            <select id="appt-doctor" class="filter-select" style="width: 100%;" required>
+              <option value="Dr. Sarah Jenkins">Dr. Sarah Jenkins (Mon-Fri)</option>
+              <option value="Dr. Rahman Ali">Dr. Rahman Ali (Wed-Sun)</option>
+              <option value="Dr. Chloe Vance">Dr. Chloe Vance (Sat-Tue)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="appt-date">Appointment Date*</label>
+              <input type="date" id="appt-date" class="form-input" style="padding-left: 12px;" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="appt-time">Session Time Slot*</label>
+              <select id="appt-time" class="filter-select" style="width: 100%;" required>
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="11:30 AM">11:30 AM</option>
+                <option value="01:00 PM">01:00 PM</option>
+                <option value="03:00 PM">03:00 PM</option>
+                <option value="04:30 PM">04:30 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="appt-notes">Reason for Refraction visit</label>
+            <input type="text" id="appt-notes" class="form-input" style="padding-left: 12px;" placeholder="e.g. Progressive lens testing or standard annual update">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-book-appointment')">Cancel</button>
+        <button class="btn-primary" onclick="submitAppointmentForm()">Confirm Session Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Eye Test -->
+  <div id="modal-edit-eyetest" class="modal-overlay">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Record Eye Test subjective refraction</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-edit-eyetest')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="eyetest-form" onsubmit="event.preventDefault(); saveEyeTestCheckup();">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="test-customer-select">Select Patient*</label>
+              <select id="test-customer-select" class="filter-select" style="width: 100%;" required>
+                <!-- Filled in JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="test-doctor">Refractionist / Optometrist*</label>
+              <select id="test-doctor" class="filter-select" style="width: 100%;" required>
+                <option value="Dr. Sarah Jenkins">Dr. Sarah Jenkins</option>
+                <option value="Dr. Rahman Ali">Dr. Rahman Ali</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 style="font-size: 11px; text-transform: uppercase; color: var(--text-tertiary); margin: 10px 0; border-bottom: 1px solid var(--border-color); padding-bottom: 2px;">
+            Vision test power numbers
+          </h3>
+          
+          <div class="grid-2">
+            <div class="eye-card">
+              <div class="eye-card-title"><i data-lucide="arrow-left-circle"></i> Left Eye subjective values</div>
+              <div class="grid-2" style="gap: 10px;">
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">SPH</label><input type="text" id="test-le-sph" class="form-input" style="padding: 8px;" value="-1.00"></div>
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">CYL</label><input type="text" id="test-le-cyl" class="form-input" style="padding: 8px;" value="-0.25"></div>
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">AXIS</label><input type="text" id="test-le-axis" class="form-input" style="padding: 8px;" value="180"></div>
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">ADD</label><input type="text" id="test-le-add" class="form-input" style="padding: 8px;" value="+1.00"></div>
+              </div>
+            </div>
+            <div class="eye-card">
+              <div class="eye-card-title"><i data-lucide="arrow-right-circle"></i> Right Eye subjective values</div>
+              <div class="grid-2" style="gap: 10px;">
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">SPH</label><input type="text" id="test-re-sph" class="form-input" style="padding: 8px;" value="-1.00"></div>
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">CYL</label><input type="text" id="test-re-cyl" class="form-input" style="padding: 8px;" value="-0.25"></div>
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">AXIS</label><input type="text" id="test-re-axis" class="form-input" style="padding: 8px;" value="180"></div>
+                <div class="form-group"><label class="form-label" style="font-size: 10px;">ADD</label><input type="text" id="test-re-add" class="form-input" style="padding: 8px;" value="+1.00"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="test-diagnosis">Diagnosis Conclusion</label>
+              <select id="test-diagnosis" class="filter-select" style="width: 100%;">
+                <option value="Myopia">Myopia (Nearsightedness)</option>
+                <option value="Hyperopia">Hyperopia (Farsightedness)</option>
+                <option value="Astigmatism">Astigmatism (Cylinder Axis)</option>
+                <option value="Presbyopia">Presbyopia (Age related ADD)</option>
+                <option value="Normal Vision">Normal Vision (Plano)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="test-pd">Pupillary Distance (PD mm)</label>
+              <input type="number" id="test-pd" class="form-input" style="padding-left: 12px;" value="63" min="45" max="80">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="test-notes">Doctor Refraction Remarks</label>
+            <textarea id="test-notes" class="form-input" style="padding-left: 12px; height: 60px;" placeholder="Patient complaints of computer screen fatigue..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-edit-eyetest')">Cancel</button>
+        <button class="btn-primary" onclick="submitEyeTestForm()">Commit Eye Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Register Support/Repair Complaint -->
+  <div id="modal-register-complaint" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Filing Customer Support Complaint</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-register-complaint')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="complaint-form" onsubmit="event.preventDefault(); saveComplaintClaim();">
+          <div class="form-group">
+            <label class="form-label" for="comp-customer-select">Select Customer CRM*</label>
+            <select id="comp-customer-select" class="filter-select" style="width: 100%;" required>
+              <!-- Filled in JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="comp-product">Product Brand & Frame details*</label>
+            <input type="text" id="comp-product" class="form-input" style="padding-left: 12px;" placeholder="e.g. Ray-Ban RB3016 Clubmaster Black" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="comp-type">Issue Type*</label>
+              <select id="comp-type" class="filter-select" style="width: 100%;" required>
+                <option value="Broken Frame">Broken Frame</option>
+                <option value="Lens Scratch">Lens Scratch</option>
+                <option value="Loose Frame">Loose Frame</option>
+                <option value="Nose Pad Issue">Nose Pad Issue</option>
+                <option value="Wrong Power Shift">Wrong Power Shift</option>
+                <option value="Warranty Claim">Warranty Claim</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="comp-warranty">Active warranty Status</label>
+              <select id="comp-warranty" class="filter-select" style="width: 100%;">
+                <option value="Active (Eligible for free replacement)">Active (Eligible)</option>
+                <option value="Expired (Billable repair job)">Expired (Billable)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="comp-remarks">Technician Remarks & Notes</label>
+            <textarea id="comp-remarks" class="form-input" style="padding-left: 12px; height: 70px;" placeholder="Nose bridge fractured during normal handling..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-register-complaint')">Cancel</button>
+        <button class="btn-primary" onclick="submitComplaintForm()">Log Complaint Job</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Inventory SKU Product -->
+  <div id="modal-add-product" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Create Stock Inventory SKU</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-add-product')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="product-form" onsubmit="event.preventDefault(); saveProductSKU();">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prod-sku">Product SKU (Unique)*</label>
+              <input type="text" id="prod-sku" class="form-input" style="padding-left: 12px;" placeholder="LENS-XXXX" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prod-category">Product Category*</label>
+              <select id="prod-category" class="filter-select" style="width: 100%;" required>
+                <option value="Frames">Frames</option>
+                <option value="Lenses">Lenses</option>
+                <option value="Contact Lenses">Contact Lenses</option>
+                <option value="Sunglasses">Sunglasses</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prod-brand">SKU Brand Details*</label>
+            <input type="text" id="prod-brand" class="form-input" style="padding-left: 12px;" placeholder="e.g. Vincent Chase Air Classic Black" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prod-supplier">Supplier Source</label>
+            <input type="text" id="prod-supplier" class="form-input" style="padding-left: 12px;" placeholder="Lenskart Global Wholesalers Ltd">
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="prod-qty">Starting Qty*</label>
+              <input type="number" id="prod-qty" class="form-input" style="padding-left: 12px;" min="0" value="25" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prod-cost">Cost Price ($)*</label>
+              <input type="number" id="prod-cost" class="form-input" style="padding-left: 12px;" min="0" value="20" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prod-retail">Selling Price ($)*</label>
+              <input type="number" id="prod-retail" class="form-input" style="padding-left: 12px;" min="0" value="45" required>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-add-product')">Cancel</button>
+        <button class="btn-primary" onclick="submitProductForm()">Log SKU Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: POS Invoice Receipt Preview / Print -->
+  <div id="modal-invoice-receipt" class="modal-overlay">
+    <div class="modal-content" style="max-width: 550px; background: #FFFFFF; color: #000000;">
+      <div class="modal-header" style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0;">
+        <h2 class="modal-title" style="color: #0F172A;">Store Sales Invoice Receipt</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-invoice-receipt')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="invoice-printable-area" style="font-family: monospace; font-size: 12px; color: #000; padding: 25px;">
+        <!-- Filled in JS -->
+      </div>
+      <div class="modal-footer" style="background: #F8FAFC; border-top: 1px solid #E2E8F0;">
+        <button class="btn-secondary" onclick="closeModal('modal-invoice-receipt')">Close Receipt</button>
+        <button class="btn-primary" onclick="window.print()"><i data-lucide="printer"></i> Print Customer Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive barcode scanning mock popup -->
+  <div id="modal-barcode-scan" class="modal-overlay">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+      <div class="modal-header">
+        <h2 class="modal-title">Simulate POS Barcode Scanning</h2>
+        <button class="btn-modal-close" onclick="closeModal('modal-barcode-scan')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+          Hold the optical frame tag in front of your barcode scanner or click below to simulate an instant hardware laser scan.
+        </p>
+        <div style="background: var(--bg-primary); border: 2px dashed var(--primary); border-radius: 12px; padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+          <i data-lucide="scan" class="float-effect" style="width: 48px; height: 48px; color: var(--primary);"></i>
+          <span style="font-weight: 700; font-size: 12px; letter-spacing: 2px;">||| | ||||| | ||| |</span>
+        </div>
+        <button class="btn-primary" style="margin-top: 20px;" onclick="executeMockBarcodeScan()">Trigger Hardware Laser Scan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script logic file -->
+  <script src="app.js"></script>
+</body>
+</html>
